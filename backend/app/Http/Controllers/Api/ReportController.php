@@ -199,8 +199,9 @@ class ReportController extends Controller
     {
         [$from, $to] = $this->dateRange($request);
 
-        $data = Sale::whereBetween('created_at', ["{$from} 00:00:00", "{$to} 23:59:59"])
-            ->where('status', 'completed')
+        // أسماء الأعمدة مؤهلة بجدول sales لأن جدول users فيه created_at أيضًا
+        $data = Sale::whereBetween('sales.created_at', ["{$from} 00:00:00", "{$to} 23:59:59"])
+            ->where('sales.status', 'completed')
             ->join('users', 'users.id', '=', 'sales.user_id')
             ->selectRaw('users.id, users.name, COUNT(sales.id) as invoices_count, SUM(sales.total) as total_sales')
             ->groupBy('users.id', 'users.name')

@@ -1,35 +1,119 @@
 @echo off
-title نظام إدارة المحل الكهربائي - جاري التشغيل
-echo ========================================
-echo   جاري تشغيل نظام إدارة المحل الكهربائي
-echo ========================================
+setlocal EnableExtensions
+title Electrical Supplies POS
+cd /d "%~dp0"
+
+echo ==========================================================
+echo   Electrical Supplies POS  -  one click start
+echo ==========================================================
 echo.
 
-REM تشغيل الباك اند (Laravel) في نافذة منفصلة
-echo [1/3] تشغيل السيرفر الخلفي...
-start "POS - Backend Server" cmd /k "cd /d %~dp0backend && php artisan serve"
+REM ---------- 1) are the tools installed? ----------
+where php >nul 2>nul
+if errorlevel 1 (
+  echo [X] PHP was not found. Install PHP 8.2+ and make sure it is on PATH.
+  echo     https://windows.php.net/download
+  pause
+  exit /b 1
+)
+where composer >nul 2>nul
+if errorlevel 1 (
+  echo [X] Composer was not found. Install it from https://getcomposer.org
+  pause
+  exit /b 1
+)
+where npm >nul 2>nul
+if errorlevel 1 (
+  echo [X] Node.js / npm was not found. Install Node 18+ from https://nodejs.org
+  pause
+  exit /b 1
+)
 
-REM الانتظار 4 ثوانٍ عشان الباك اند يشتغل الأول
+REM ---------- 2) backend PHP packages ----------
+if not exist "backend\vendor\autoload.php" (
+  echo [1/6] Installing PHP packages - first run only, takes a few minutes...
+  pushd backend
+  call composer install --no-interaction --prefer-dist
+  if errorlevel 1 (
+    echo [X] composer install failed. Check your internet connection.
+    popd
+    pause
+    exit /b 1
+  )
+  popd
+) else (
+  echo [1/6] PHP packages already installed.
+)
+
+REM ---------- 3) .env file ----------
+if not exist "backend\.env" (
+  echo [2/6] Creating backend\.env from .env.example ...
+  copy /y "backend\.env.example" "backend\.env" >nul
+) else (
+  echo [2/6] backend\.env already exists.
+)
+
+REM ---------- 4) app key + sqlite database file ----------
+pushd backend
+findstr /b /c:"APP_KEY=base64:" .env >nul 2>nul
+if errorlevel 1 (
+  echo [3/6] Generating the application key...
+  php artisan key:generate --force
+) else (
+  echo [3/6] Application key already set.
+)
+
+if not exist "database\database.sqlite" (
+  echo [4/6] Creating the SQLite database file...
+  type nul > "database\database.sqlite"
+) else (
+  echo [4/6] SQLite database file already exists.
+)
+
+REM ---------- 5) tables + demo data ----------
+echo [5/6] Creating tables and demo data - safe to run every time...
+php artisan migrate --force --seed
+if errorlevel 1 (
+  echo [X] Database setup failed. See the error above.
+  popd
+  pause
+  exit /b 1
+)
+popd
+
+REM ---------- 6) frontend packages ----------
+if not exist "frontend\node_modules" (
+  echo [6/6] Installing frontend packages - first run only...
+  pushd frontend
+  if not exist ".env" copy /y ".env.example" ".env" >nul
+  call npm install
+  if errorlevel 1 (
+    echo [X] npm install failed. Check your internet connection.
+    popd
+    pause
+    exit /b 1
+  )
+  popd
+) else (
+  echo [6/6] Frontend packages already installed.
+  if not exist "frontend\.env" copy /y "frontend\.env.example" "frontend\.env" >nul
+)
+
+REM ---------- 7) start both servers ----------
+echo.
+echo Starting the API on http://localhost:8000 and the app on http://localhost:5173 ...
+start "POS - Backend (API :8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve"
 timeout /t 4 /nobreak >nul
-
-REM تشغيل الفرونت اند (React) في نافذة منفصلة
-echo [2/3] تشغيل الواجهة...
-start "POS - Frontend Server" cmd /k "cd /d %~dp0frontend && npm run dev"
-
-REM الانتظار 6 ثوانٍ عشان الفرونت اند يشتغل قبل فتح المتصفح
-timeout /t 6 /nobreak >nul
-
-REM فتح المتصفح تلقائيًا على النظام
-echo [3/3] فتح النظام في المتصفح...
-start http://localhost:5173
+start "POS - Frontend (UI :5173)" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+timeout /t 8 /nobreak >nul
+start "" http://localhost:5173
 
 echo.
-echo ========================================
-echo   النظام شغال الآن! لو المتصفح ما فتحش
-echo   تلقائيًا، افتحه يدويًا على:
-echo   http://localhost:5173
+echo ==========================================================
+echo   Ready. The browser should open by itself.
+echo   Login: admin / admin123     (full access)
+echo          cashier / cashier123 (limited access)
+echo   Close the two black windows to stop the system.
+echo ==========================================================
 echo.
-echo   لإيقاف النظام: أغلق نافذتي السيرفر
-echo   اللي فتحوا (Backend / Frontend)
-echo ========================================
 pause

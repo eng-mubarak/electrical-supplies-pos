@@ -13,7 +13,9 @@ class UpdateProductRequest extends FormRequest
 
     public function rules(): array
     {
-        $productId = $this->route('product');
+        // route('product') يعيد موديل Product مع Route Model Binding، فنأخذ الـ id فقط
+        $product = $this->route('product');
+        $productId = $product instanceof \App\Models\Product ? $product->id : $product;
 
         return [
             'name' => 'required|string|max:255',

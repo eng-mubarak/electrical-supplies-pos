@@ -10,7 +10,7 @@ It was built to run a real shop, not as an exercise. Every stock and money movem
 |---|---|
 | Backend | Laravel 12 (PHP 8.2), Sanctum token auth, REST API |
 | Frontend | React 18 + Vite 5 + Tailwind CSS, full Arabic RTL interface |
-| Database | MySQL, 20 migrations, 17 Eloquent models, seeded demo data |
+| Database | MySQL or SQLite, 23 migrations, 17 Eloquent models, seeded demo data |
 
 ## What it does
 
@@ -74,6 +74,41 @@ npm install
 cp .env.example .env
 npm run dev                  # http://localhost:5173
 ```
+
+## One click start
+
+`start-pos-system.bat` (Windows) and `start-pos-system.sh` (macOS / Linux) set the whole project up and run it. You only need **PHP 8.2+, Composer and Node.js 18+** installed once. No MySQL server, no `.env` editing, no manual commands.
+
+What one double-click does, in order:
+
+| Step | What it runs | When |
+|---|---|---|
+| 1 | `composer install` | first run only (skipped once `vendor/` exists) |
+| 2 | copies `backend/.env.example` to `backend/.env` | first run only |
+| 3 | `php artisan key:generate` | first run only (when `APP_KEY` is empty) |
+| 4 | creates `backend/database/database.sqlite` | first run only |
+| 5 | `php artisan migrate --force --seed` | every run, safe to repeat |
+| 6 | `npm install` in `frontend/` | first run only |
+| 7 | `php artisan serve` on :8000 and `npm run dev` on :5173 | every run |
+
+The database is SQLite by default, so the demo needs no database server. To switch to MySQL, edit `DB_CONNECTION` and the `DB_*` lines in `backend/.env`; the script leaves an existing `.env` alone.
+
+## Running the tests
+
+The backend has a PHPUnit feature-test suite that drives the real HTTP API: authentication and permissions, products, sales, purchases, returns, inventory, customers and suppliers, the nine reports and the dashboard. It runs on an in-memory SQLite database, so it never touches real data.
+
+```bash
+cd backend
+php artisan test          # or: vendor/bin/phpunit
+```
+
+First run only, if `vendor/` does not exist yet:
+
+```bash
+composer install
+```
+
+Expected result: 74 tests, 356 assertions, all green. Add `--filter=SaleApiTest` to run one file, or `--testdox` for a readable list.
 
 The seeder creates two accounts: `admin` / `admin123` (full access) and `cashier` / `cashier123` (limited).
 
