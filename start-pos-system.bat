@@ -102,9 +102,13 @@ if not exist "frontend\node_modules" (
 REM ---------- 7) start both servers ----------
 echo.
 echo Starting the API on http://localhost:8000 and the app on http://localhost:5173 ...
-start "POS - Backend (API :8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve"
+pushd "%~dp0backend"
+start "POS - Backend (API :8000)" cmd /k php artisan serve
+popd
 timeout /t 4 /nobreak >nul
-start "POS - Frontend (UI :5173)" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+pushd "%~dp0frontend"
+start "POS - Frontend (UI :5173)" cmd /k npm run dev
+popd
 timeout /t 8 /nobreak >nul
 start "" http://localhost:5173
 
