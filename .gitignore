@@ -1,0 +1,31 @@
+# dependencies
+/backend/vendor/
+/frontend/node_modules/
+
+# environment
+.env
+.env.*
+!.env.example
+
+# build output
+/backend/public/build/
+/frontend/dist/
+
+# runtime
+/backend/storage/*.key
+/backend/storage/logs/*.log
+/backend/bootstrap/cache/*.php
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# runtime caches
+/backend/storage/framework/sessions/*
+!/backend/storage/framework/sessions/.gitignore
+/backend/storage/framework/views/*
+!/backend/storage/framework/views/.gitignore
+/backend/storage/framework/cache/data/*
+!/backend/storage/framework/cache/data/.gitignore
