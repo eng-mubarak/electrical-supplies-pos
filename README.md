@@ -93,6 +93,8 @@ What one double-click does, in order:
 
 The database is SQLite by default, so the demo needs no database server. To switch to MySQL, edit `DB_CONNECTION` and the `DB_*` lines in `backend/.env`; the script leaves an existing `.env` alone.
 
+If Composer is not installed, the script downloads it once into `backend/composer.phar` and uses that, so the only things that must already be on the machine are PHP 8.2+ and Node.js 18+. If `php` is not on PATH it also looks in `C:\xampp\php` and `C:\laragon\bin\php`, and every missing prerequisite gets one clear sentence saying what to install instead of a silent failure.
+
 ## Running the tests
 
 The backend has a PHPUnit feature-test suite that drives the real HTTP API: authentication and permissions, products, sales, purchases, returns, inventory, customers and suppliers, the nine reports and the dashboard. It runs on an in-memory SQLite database, so it never touches real data.
