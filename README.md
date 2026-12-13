@@ -4,6 +4,12 @@ A complete point-of-sale and inventory management system for an electrical suppl
 
 It was built to run a real shop, not as an exercise. Every stock and money movement goes through one central service layer inside database transactions, so the numbers cannot drift.
 
+## Try it without installing anything
+
+**Live demo:** https://eng-mubarak.github.io/portfolio/pos-demo/ — opens straight into a demo account with sample data (one tap, no signup). It is the same front end with a mock API, so nothing is saved between visits.
+
+To run the real thing on a machine, follow **Quick start** below.
+
 ## Stack
 
 | Layer | What it uses |
