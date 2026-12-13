@@ -17,7 +17,8 @@ export default function Reports() {
   const [tab, setTab] = useState('sales')
   const [from, setFrom] = useState(new Date(new Date().setDate(1)).toISOString().slice(0, 10))
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10))
-  const [data, setData] = useState(null)
+  // النتيجة محفوظة مع التبويب الذي طلبها: عند تغيير التبويب لا تُعرض بيانات التبويب السابق
+  const [result, setResult] = useState({ tab: null, data: null })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -35,8 +36,11 @@ export default function Reports() {
     else if (tab === 'returns') url = '/reports/returns'
     else if (tab === 'by-user') url = '/reports/sales-by-user'
 
-    api.get(url, { params }).then((res) => setData(res.data)).finally(() => setLoading(false))
+    const requestedTab = tab
+    api.get(url, { params }).then((res) => setResult({ tab: requestedTab, data: res.data })).finally(() => setLoading(false))
   }, [tab, from, to])
+
+  const data = result.tab === tab ? result.data : null
 
   const needsDateRange = !['customers-debt', 'suppliers-debt'].includes(tab)
 

@@ -53,10 +53,10 @@ export default function Dashboard() {
         <h2 className="mb-4 text-sm font-semibold text-gray-700">مبيعات آخر 7 أيام</h2>
         <div className="flex h-40 items-end justify-between gap-2">
           {data.sales_chart.map((d) => (
-            <div key={d.date} className="flex flex-1 flex-col items-center gap-1">
+            <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <div
                 className="w-full rounded-t-md bg-primary-500"
-                style={{ height: `${Math.max((d.total / maxChartValue) * 100, 3)}%` }}
+                style={{ height: `${Math.max((d.total / maxChartValue) * 88, 3)}%` }}
                 title={d.total}
               ></div>
               <span className="text-[10px] text-gray-400">{d.date.slice(5)}</span>
